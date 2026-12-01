@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Embervale — Boreal Hearth Survival</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main id="stage" class="stage">
+    <canvas id="game-canvas" width="1280" height="800" aria-label="Embervale Survival World"></canvas>
+
+    <!-- Diegetic HUD Layer -->
+    <div id="hud-layer" class="hud-layer">
+      <!-- Top-Left: Vitals Ledger -->
+      <section class="plaque vitals-plaque" aria-label="Survivor Vitals">
+        <div class="vital-row">
+          <span class="vital-icon vital-health-icon" aria-hidden="true">♥</span>
+          <div class="vital-meta">
+            <div class="vital-head">
+              <span class="vital-label">HEALTH</span>
+              <span id="val-health" class="vital-num">100 / 100</span>
+            </div>
+            <div class="bar-track"><div id="bar-health" class="bar-fill bar-health" style="width:100%"></div></div>
+          </div>
+        </div>
+        <div class="vital-row">
+          <span class="vital-icon vital-hunger-icon" aria-hidden="true">❖</span>
+          <div class="vital-meta">
+            <div class="vital-head">
+              <span class="vital-label">HUNGER</span>
+              <span id="val-hunger" class="vital-num">100 / 100</span>
+            </div>
+            <div class="bar-track"><div id="bar-hunger" class="bar-fill bar-hunger" style="width:100%"></div></div>
+          </div>
+        </div>
+        <div class="vital-row">
+          <span class="vital-icon vital-warmth-icon" aria-hidden="true">☀</span>
+          <div class="vital-meta">
+            <div class="vital-head">
+              <span class="vital-label">WARMTH</span>
+              <span id="val-warmth" class="vital-num">100%</span>
+            </div>
+            <div class="bar-track"><div id="bar-warmth" class="bar-fill bar-warmth" style="width:100%"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Top-Center: Brass Sundial & Day Banner -->
+      <section class="plaque clock-plaque" aria-label="Day and Time">
+        <div class="sundial-wrap">
+          <svg class="sundial-svg" viewBox="0 0 112 58" width="112" height="58" aria-hidden="true">
+            <path d="M 10 50 A 46 46 0 0 1 102 50" fill="none" stroke="#6b563a" stroke-width="3" stroke-dasharray="4 3" />
+            <line x1="6" y1="50" x2="106" y2="50" stroke="#8f7248" stroke-width="2" />
+            <g id="sundial-orb" transform="translate(56, 8)">
+              <circle id="sundial-glow" r="11" fill="rgba(255, 204, 92, 0.28)" />
+              <circle id="sundial-body" r="6.5" fill="#ffd46b" stroke="#523514" stroke-width="1.4" />
+            </g>
+          </svg>
+        </div>
+        <div class="clock-text">
+          <div id="val-day" class="day-counter">DAY 1</div>
+          <div class="phase-line">
+            <span id="val-phase" class="phase-pill">DAY</span>
+            <span id="val-weather" class="weather-pill">CLEAR</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Top-Right: Quick Actions -->
+      <div class="top-actions">
+        <button id="btn-build" class="brass-btn" type="button">BUILD <kbd>B</kbd></button>
+        <button id="btn-mute" class="brass-btn icon-btn" type="button" title="Toggle Sound (M)">SFX</button>
+        <button id="btn-pause" class="brass-btn icon-btn" type="button" title="Pause (P)">II</button>
+      </div>
+
+      <!-- Right Drawer: Build & Craft Blueprint Satchel -->
+      <aside id="build-drawer" class="plaque build-drawer hidden" aria-label="Craft and Build Menu">
+        <div class="drawer-header">
+          <div>
+            <div class="drawer-title">HEARTH &amp; CRAFT</div>
+            <div class="drawer-sub">Click or press 1–6 · Right-click cancels</div>
+          </div>
+          <button id="btn-close-build" class="drawer-close" type="button" aria-label="Close">×</button>
+        </div>
+        <div id="recipe-list" class="recipe-list"></div>
+      </aside>
+
+      <!-- Context Hint Banner above inventory -->
+      <div id="context-hint" class="context-hint">Left-Click / Space: Chop Trees, Mine Stone, Pick Berries or Fight</div>
+
+      <!-- Bottom-Center: Inventory & Equipment Belt -->
+      <section class="plaque inventory-plaque" aria-label="Inventory">
+        <div class="inv-slot" title="Pine Timber (Build & Stoke Fires)">
+          <span class="inv-badge wood-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20"><rect x="3" y="11" width="18" height="6" rx="2.5" fill="#b87c44" stroke="#3c2210" stroke-width="1.6"/><ellipse cx="19" cy="14" rx="2" ry="3" fill="#e6c391"/><rect x="5" y="6" width="15" height="5.5" rx="2.5" fill="#9c6334" stroke="#3c2210" stroke-width="1.5"/><ellipse cx="18.2" cy="8.7" rx="1.8" ry="2.6" fill="#e6c391"/></svg>
+          </span>
+          <div class="inv-info">
+            <span class="inv-name">WOOD</span>
+            <strong id="inv-wood" class="inv-count">4</strong>
+          </div>
+        </div>
+        <div class="inv-slot" title="Flint Stone (Campfires, Bulwarks, Spear)">
+          <span class="inv-badge stone-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20"><polygon points="4,17 6,9 12,5 19,8 20,16 14,19 7,19" fill="#8f9aa1" stroke="#282f33" stroke-width="1.6"/><polygon points="6,9 12,5 18,8 13,12 7,12" fill="#c7d1d6"/></svg>
+          </span>
+          <div class="inv-info">
+            <span class="inv-name">STONE</span>
+            <strong id="inv-stone" class="inv-count">2</strong>
+          </div>
+        </div>
+        <button id="slot-berries" class="inv-slot inv-interactive" type="button" title="Eat Wild Berries (E)">
+          <kbd class="slot-key">E</kbd>
+          <span class="inv-badge berry-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 7 C12 4 15 3 17 5 C15 7 13 7 12 7 Z" fill="#5da666"/><circle cx="9" cy="13" r="4.2" fill="#eb5c3e" stroke="#47180f" stroke-width="1.3"/><circle cx="15.2" cy="12.5" r="4" fill="#f2734b" stroke="#47180f" stroke-width="1.3"/><circle cx="12.2" cy="16.4" r="3.8" fill="#d9462d" stroke="#47180f" stroke-width="1.3"/><circle cx="7.8" cy="11.6" r="1.2" fill="#ffd2b0"/><circle cx="14.2" cy="11.2" r="1.2" fill="#ffd2b0"/></svg>
+          </span>
+          <div class="inv-info">
+            <span class="inv-name">BERRIES</span>
+            <strong id="inv-berries" class="inv-count">3</strong>
+          </div>
+        </button>
+        <div class="inv-slot" title="Raw Game Meat (Press Q beside Campfire to Roast)">
+          <span class="inv-badge meat-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20"><ellipse cx="11" cy="13" rx="7.5" ry="5.5" transform="rotate(-18 11 13)" fill="#c94b3a" stroke="#421610" stroke-width="1.5"/><circle cx="16.5" cy="9.5" r="2.4" fill="#f5e6cf" stroke="#421610" stroke-width="1.2"/><ellipse cx="10.5" cy="13" rx="3.4" ry="2.2" transform="rotate(-18 10.5 13)" fill="#f2a294"/></svg>
+          </span>
+          <div class="inv-info">
+            <span class="inv-name">MEAT</span>
+            <strong id="inv-meat" class="inv-count">0</strong>
+          </div>
+        </div>
+        <button id="slot-stew" class="inv-slot inv-interactive" type="button" title="Eat or Cook Hearth Stew (Q)">
+          <kbd class="slot-key">Q</kbd>
+          <span class="inv-badge stew-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 12 H19 C19 16.5 16 19 12 19 C8 19 5 16.5 5 12 Z" fill="#6e4a2c" stroke="#29180b" stroke-width="1.5"/><ellipse cx="12" cy="12" rx="7" ry="2.4" fill="#f5a642" stroke="#3d230e" stroke-width="1.2"/><path d="M9 8 Q8 6 10 4.5 M14 8 Q13 6 15 4.5" fill="none" stroke="#ffefc4" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </span>
+          <div class="inv-info">
+            <span class="inv-name">STEW</span>
+            <strong id="inv-stew" class="inv-count">0</strong>
+          </div>
+        </button>
+        <div class="inv-divider"></div>
+        <div class="inv-slot inv-gear" title="Equipped Tool / Weapon">
+          <span class="inv-badge gear-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20"><line x1="6" y1="19" x2="17" y2="8" stroke="#c99a62" stroke-width="2.6" stroke-linecap="round"/><polygon points="13,6 20,4 18,11 15,9" fill="#d8eef7" stroke="#2c414a" stroke-width="1.3"/></svg>
+          </span>
+          <div class="inv-info">
+            <span class="inv-name">WEAPON</span>
+            <strong id="inv-weapon" class="inv-gear-name">Stone Axe</strong>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Title Overlay -->
+    <div id="overlay-title" class="overlay-screen">
+      <div class="plaque modal-card title-card">
+        <div class="crest-tag">BOREAL HEARTH SURVIVAL</div>
+        <h1 class="game-title">EMBERVALE</h1>
+        <p class="modal-lead">
+          Gather pine timber, flint, and cloudberries by daylight. Raise a campfire and palisade before dusk — Ash Wolves and Pale Stalkers hunt beyond the firelight.
+        </p>
+        <div class="control-grid">
+          <div><kbd>WASD</kbd> Move</div>
+          <div><kbd>Click</kbd> / <kbd>Space</kbd> Gather &amp; Strike</div>
+          <div><kbd>B</kbd> Craft &amp; Build</div>
+          <div><kbd>E</kbd> Eat Berries · <kbd>Q</kbd> Cook/Eat Stew</div>
+          <div><kbd>F</kbd> Stoke Fire (1 Wood)</div>
+          <div><kbd>1–6</kbd> Quick Blueprints</div>
+        </div>
+        <button id="btn-start" class="primary-btn" type="button">ENTER THE VALLEY</button>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="overlay-pause" class="overlay-screen hidden">
+      <div class="plaque modal-card compact-card">
+        <div class="crest-tag">EXPEDITION PAUSED</div>
+        <h2 class="modal-heading">REST BY THE TRAIL</h2>
+        <div class="modal-actions">
+          <button id="btn-resume" class="primary-btn" type="button">RESUME <kbd>P</kbd></button>
+          <button id="btn-pause-restart" class="brass-btn" type="button">NEW RUN</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="overlay-gameover" class="overlay-screen hidden">
+      <div class="plaque modal-card gameover-card">
+        <div class="hearth-crest" aria-hidden="true">
+          <svg viewBox="0 0 64 40" width="64" height="40">
+            <path d="M26 16 Q22 10 27 4 M36 15 Q40 9 35 3" fill="none" stroke="#9aa8b8" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+            <line x1="16" y1="22" x2="48" y2="34" stroke="#634029" stroke-width="5" stroke-linecap="round"/>
+            <line x1="48" y1="22" x2="16" y2="34" stroke="#4d311f" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="32" cy="27" r="4.5" fill="#e86a38" opacity="0.85"/>
+            <circle cx="32" cy="27" r="2" fill="#ffd280"/>
+          </svg>
+        </div>
+        <div class="crest-tag danger-tag">THE HEARTH HAS GONE COLD</div>
+        <h2 class="modal-heading">FALL OF THE HEARTH</h2>
+        <div class="survived-banner">
+          <span class="survived-label">DAYS SURVIVED</span>
+          <strong id="over-days" class="survived-num">1</strong>
+        </div>
+        <p id="over-cause" class="over-cause">Overwhelmed by Ash Wolf</p>
+        <div class="summary-grid">
+          <div class="summary-cell">
+            <span>RESOURCES GATHERED</span>
+            <strong id="over-gathered">0</strong>
+          </div>
+          <div class="summary-cell">
+            <span>STRUCTURES BUILT</span>
+            <strong id="over-built">0</strong>
+          </div>
+          <div class="summary-cell">
+            <span>BEASTS REPELLED</span>
+            <strong id="over-slain">0</strong>
+          </div>
+        </div>
+        <button id="btn-restart" class="primary-btn" type="button">SURVIVE AGAIN <kbd>R</kbd></button>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
