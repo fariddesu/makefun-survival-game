@@ -27,31 +27,38 @@ export function stageScreenshot(shotName, game) {
     player.hunger = 78;
     player.warmth = 96;
 
+    // Build a tight, fortified camp directly across the central hearth disc (mid-right of frame)
     const helper = { ...player, inventory: { wood: 99, stone: 99 }, radius: 17 };
-    const fire = placeStructure(world, { ...helper, x: world.centerX - 180, y: world.centerY + 40 }, getRecipeById('campfire'), world.centerX - 96, world.centerY + 26, particles, rng, null, stats);
-    if (fire) fire.fuel = 86;
-    placeStructure(world, { ...helper, x: world.centerX - 230, y: world.centerY - 25 }, getRecipeById('wood_wall'), world.centerX - 164, world.centerY - 14, particles, rng, null, stats);
-    placeStructure(world, { ...helper, x: world.centerX - 230, y: world.centerY + 45 }, getRecipeById('wood_wall'), world.centerX - 164, world.centerY + 46, particles, rng, null, stats);
-    placeStructure(world, { ...helper, x: world.centerX - 170, y: world.centerY + 120 }, getRecipeById('stone_wall'), world.centerX - 122, world.centerY + 94, particles, rng, null, stats);
+    const fire = placeStructure(world, { ...helper, x: world.centerX - 80, y: world.centerY - 8 }, getRecipeById('campfire'), world.centerX + 8, world.centerY - 8, particles, rng, null, stats);
+    if (fire) fire.fuel = 90;
+    placeStructure(world, { ...helper, x: world.centerX - 110, y: world.centerY - 72 }, getRecipeById('stone_wall'), world.centerX - 30, world.centerY - 68, particles, rng, null, stats);
+    placeStructure(world, { ...helper, x: world.centerX - 40, y: world.centerY - 120 }, getRecipeById('wood_wall'), world.centerX + 26, world.centerY - 68, particles, rng, null, stats);
+    placeStructure(world, { ...helper, x: world.centerX + 10, y: world.centerY - 38 }, getRecipeById('wood_wall'), world.centerX + 78, world.centerY - 36, particles, rng, null, stats);
+    placeStructure(world, { ...helper, x: world.centerX + 10, y: world.centerY + 22 }, getRecipeById('wood_wall'), world.centerX + 80, world.centerY + 20, particles, rng, null, stats);
+    placeStructure(world, { ...helper, x: world.centerX - 30, y: world.centerY + 60 }, getRecipeById('wood_wall'), world.centerX + 34, world.centerY + 58, particles, rng, null, stats);
+    placeStructure(world, { ...helper, x: world.centerX - 105, y: world.centerY + 58 }, getRecipeById('stone_wall'), world.centerX - 24, world.centerY + 56, particles, rng, null, stats);
+    placeStructure(world, { ...helper, x: world.centerX + 60, y: world.centerY - 4 }, getRecipeById('spike_trap'), world.centerX + 134, world.centerY - 4, particles, rng, null, stats);
+    placeStructure(world, { ...helper, x: world.centerX - 135, y: world.centerY - 14 }, getRecipeById('spike_trap'), world.centerX - 66, world.centerY - 14, particles, rng, null, stats);
     clearTransientEffects(particles);
-    for (let e = 0; e < 8; e += 1) spawnEmber(particles, world.centerX - 96, world.centerY + 20, rng);
+    for (let e = 0; e < 14; e += 1) spawnEmber(particles, world.centerX + 8, world.centerY - 16, rng);
 
-    const targetTree = world.resources.find((n) => n.kind === 'tree' && !n.depleted && n.x > world.centerX + 40 && Math.hypot(n.x - world.centerX, n.y - world.centerY) < 260) ?? world.resources[0];
-    player.x = targetTree.x - 52;
-    player.y = targetTree.y + 18;
+    // Stage player mid-chop inside the dense western pine/berry/flint pocket right beside camp
+    const targetTree = world.resources.find((n) => n.kind === 'tree' && !n.depleted && n.x < world.centerX - 180 && n.y > world.centerY + 40 && Math.hypot(n.x - world.centerX, n.y - world.centerY) < 280) ?? world.resources[0];
+    player.x = targetTree.x + 54;
+    player.y = targetTree.y - 14;
     player.facing = Math.atan2(targetTree.y - player.y, targetTree.x - player.x);
 
-    const boar = spawnCreature(world, 'boar', world.centerX + 42, world.centerY + 115, rng);
-    boar.facing = Math.atan2(player.y - boar.y, player.x - boar.x);
+    // Bramble Boar prowling cleanly at the eastern clearing rim as an unmistakable threat hint
+    const boar = spawnCreature(world, 'boar', world.centerX + 368, world.centerY + 34, rng);
+    boar.facing = Math.PI - 0.12;
 
-    player.swingTimer = 0.14;
-    player.swingAngle = player.facing;
-    harvestResourceNode(world, player, targetTree, particles, rng, null, stats, () => {});
-    for (let i = 0; i < 5; i += 1) game.stepSimulation(1 / 60, false);
+    // Trigger real primary swing + harvest so swing arc, wood chips, pine leaves, tree shake, and +1 Wood appear
+    performPrimaryAction(world, player, particles, rng, null, stats, () => {});
+    for (let i = 0; i < 6; i += 1) game.stepSimulation(1 / 60, false);
     targetTree.shake = 0.88;
 
-    game.camera.x = (player.x + world.centerX - 20) * 0.5 + 24;
-    game.camera.y = (player.y + world.centerY + 20) * 0.5;
+    game.camera.x = world.centerX - 62;
+    game.camera.y = world.centerY - 4;
     return;
   }
 
